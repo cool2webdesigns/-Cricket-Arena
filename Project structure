@@ -1,0 +1,32 @@
+cricket-multiplayer/
+│
+├── server/
+│   ├── main.py
+│   ├── game.py
+│   ├── match.py
+│   ├── player.py
+│   ├── ball.py
+│   ├── scoring.py
+│   ├── rooms.py
+│   └── requirements.txt
+│
+├── client/
+│   ├── index.html
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   ├── game.js
+│   │   ├── network.js
+│   │   ├── batting.js
+│   │   ├── bowling.js
+│   │   ├── scoreboard.js
+│   │   └── controls.js
+│   └── assets/
+│       ├── players/
+│       ├── stadium/
+│       ├── cricket/
+│       ├── sounds/
+│       └── music/
+│
+├── README.md
+└── start.sh
