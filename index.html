@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Cricket Arena - Multiplayer Cricket</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#07111f;
+    color:white;
+    overflow:hidden;
+    touch-action:none;
+}
+
+button{
+    border:0;
+    cursor:pointer;
+    color:white;
+    font-weight:bold;
+}
+
+.screen{
+    width:100vw;
+    height:100vh;
+    display:none;
+    position:relative;
+}
+
+.screen.active{
+    display:flex;
+}
+
+/* ================= HOME ================= */
+
+#home{
+    align-items:center;
+    justify-content:center;
+    background:
+        radial-gradient(circle at center,#164b30 0,#07111f 65%);
+}
+
+.homeBox{
+    width:min(92%,520px);
+    background:rgba(8,18,30,.94);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:24px;
+    padding:30px;
+    text-align:center;
+    box-shadow:0 20px 70px rgba(0,0,0,.5);
+}
+
+.logo{
+    font-size:42px;
+    margin-bottom:5px;
+}
+
+.subtitle{
+    color:#9eb3c9;
+    margin-bottom:25px;
+}
+
+.input{
+    width:100%;
+    padding:15px;
+    margin:7px 0;
+    border-radius:12px;
+    border:1px solid #33485e;
+    background:#111f30;
+    color:white;
+    font-size:16px;
+    outline:none;
+}
+
+.mainBtn{
+    width:100%;
+    padding:16px;
+    margin-top:12px;
+    border-radius:13px;
+    background:linear-gradient(135deg,#19a85b,#08763e);
+    font-size:17px;
+}
+
+.secondaryBtn{
+    width:100%;
+    padding:14px;
+    margin-top:10px;
+    border-radius:13px;
+    background:#24384e;
+    font-size:16px;
+}
+
+.smallInfo{
+    margin-top:18px;
+    color:#7f95aa;
+    font-size:13px;
+}
+
+/* ================= LOBBY ================= */
+
+#lobby{
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(#07111f,#0a1b2d);
+}
+
+.lobbyBox{
+    width:min(94%,600px);
+    padding:25px;
+    background:#0d1c2d;
+    border-radius:20px;
+}
+
+.roomCode{
+    background:#07111f;
+    padding:18px;
+    text-align:center;
+    border-radius:14px;
+    font-size:30px;
+    letter-spacing:7px;
+    margin:15px 0;
+    color:#45e58d;
+}
+
+.players{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.playerCard{
+    background:#14273b;
+    border-radius:14px;
+    padding:18px;
+    text-align:center;
+}
+
+.avatar{
+    font-size:40px;
+    margin-bottom:7px;
+}
+
+.ready{
+    color:#43e88c;
+    font-size:13px;
+}
+
+/* ================= GAME ================= */
+
+#game{
+    flex-direction:column;
+    background:#07111f;
+}
+
+.topBar{
+    height:70px;
+    flex-shrink:0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 16px;
+    background:#081522;
+    border-bottom:1px solid #1c3043;
+    z-index:10;
+}
+
+.teamName{
+    font-weight:bold;
+    font-size:17px;
+}
+
+.score{
+    font-size:27px;
+    font-weight:900;
+    color:#42e78b;
+}
+
+.overInfo{
+    color:#9bb0c4;
+    font-size:13px;
+}
+
+#stadium{
+    flex:1;
+    position:relative;
+    overflow:hidden;
+    background:
+        linear-gradient(
+            rgba(0,0,0,.08),
+            rgba(0,0,0,.08)
+        ),
+        repeating-linear-gradient(
+            0deg,
+            #21854b 0px,
+            #21854b 40px,
+            #1e7c46 40px,
+            #1e7c46 80px
+        );
+}
+
+/* Stadium */
+
+.stands{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:22%;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            #263a4e 0 25px,
+            #344c61 25px 50px
+        );
+    border-bottom:8px solid #172838;
+}
+
+.lights{
+    position:absolute;
+    top:10px;
+    left:8%;
+    right:8%;
+    display:flex;
+    justify-content:space-between;
+    font-size:24px;
+}
+
+.field{
+    position:absolute;
+    left:50%;
+    top:53%;
+    width:min(80vw,760px);
+    height:min(60vw,500px);
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:
+        radial-gradient(
+            ellipse,
+            #2c9a55 0%,
+            #21884a 60%,
+            #18723e 100%
+        );
+    border:5px solid rgba(255,255,255,.15);
+}
+
+.pitch{
+    position:absolute;
+    width:110px;
+    height:390px;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    background:#cba86a;
+    border-left:2px solid rgba(255,255,255,.5);
+    border-right:2px solid rgba(255,255,255,.5);
+}
+
+.crease{
+    position:absolute;
+    left:8px;
+    right:8px;
+    height:3px;
+    background:white;
+}
+
+.crease.top{
+    top:45px;
+}
+
+.crease.bottom{
+    bottom:45px;
+}
+
+.bat{
+    position:absolute;
+    left:50%;
+    bottom:45px;
+    width:11px;
+    height:70px;
+    transform:translateX(-50%) rotate(-12deg);
+    transform-origin:bottom;
+    background:#e8c477;
+    border-radius:5px;
+    transition:.12s;
+}
+
+.bat.swing{
+    transform:translateX(-50%) rotate(65deg);
+}
+
+.batter{
+    position:absolute;
+    left:50%;
+    bottom:18px;
+    transform:translateX(-50%);
+    font-size:42px;
+    transition:.2s;
+}
+
+.bowler{
+    position:absolute;
+    left:50%;
+    top:12px;
+    transform:translateX(-50%);
+    font-size:40px;
+}
+
+.ball{
+    position:absolute;
+    width:16px;
+    height:16px;
+    background:#d72828;
+    border-radius:50%;
+    left:50%;
+    top:42px;
+    transform:translate(-50%,-50%);
+    box-shadow:0 0 12px rgba(255,0,0,.7);
+    display:none;
+    z-index:5;
+}
+
+.ball.fly{
+    display:block;
+    animation:ballFly .7s linear forwards;
+}
+
+@keyframes ballFly{
+    0%{
+        top:16%;
+        transform:translate(-50%,-50%) scale(.8);
+    }
+    100%{
+        top:78%;
+        transform:translate(-50%,-50%) scale(1.15);
+    }
+}
+
+/* Fielders */
+
+.fielder{
+    position:absolute;
+    font-size:30px;
+}
+
+.f1{left:15%;top:45%}
+.f2{left:27%;top:25%}
+.f3{left:72%;top:25%}
+.f4{right:15%;top:45%}
+.f5{left:20%;bottom:18%}
+.f6{right:20%;bottom:18%}
+
+/* Commentary */
+
+.commentary{
+    position:absolute;
+    left:50%;
+    top:27%;
+    transform:translateX(-50%);
+    background:rgba(0,0,0,.72);
+    border-radius:30px;
+    padding:10px 18px;
+    max-width:90%;
+    text-align:center;
+    font-size:14px;
+    z-index:8;
+}
+
+/* ================= CONTROLS ================= */
+
+.controls{
+    flex-shrink:0;
+    background:#081522;
+    padding:10px;
+    border-top:1px solid #1d3348;
+}
+
+.controlRow{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+}
+
+.control{
+    min-width:74px;
+    padding:13px 9px;
+    border-radius:12px;
+    background:#17304a;
+    font-size:13px;
+}
+
+.control:active{
+    transform:scale(.94);
+}
+
+.shot{
+    background:#b66b19;
+}
+
+.run{
+    background:#126b42;
+}
+
+.bowl{
+    background:#7540a6;
+}
+
+#bowlingControls{
+    display:none;
+}
+
+/* ================= SCOREBOARD ================= */
+
+.scoreboard{
+    position:absolute;
+    right:15px;
+    top:85px;
+    width:190px;
+    background:rgba(5,14,23,.9);
+    border-radius:14px;
+    padding:12px;
+    z-index:12;
+    font-size:13px;
+}
+
+.scoreboard h3{
+    color:#43e78b;
+    margin-bottom:8px;
+}
+
+.stat{
+    display:flex;
+    justify-content:space-between;
+    padding:4px 0;
+    border-bottom:1px solid #243748;
+}
+
+/* ================= MATCH RESULT ================= */
+
+#result{
+    align-items:center;
+    justify-content:center;
+    background:radial-gradient(circle,#124d32,#06101c);
+}
+
+.resultBox{
+    width:min(92%,500px);
+    text-align:center;
+    background:#0c1b2b;
+    padding:35px;
+    border-radius:25px;
+}
+
+.trophy{
+    font-size:70px;
+}
+
+.resultTitle{
+    font-size:32px;
+    margin:10px;
+    color:#43e78b;
+}
+
+.resultScore{
+    font-size:25px;
+    margin:20px 0;
+}
+
+/* Responsive */
+
+@media(max-width:700px){
+
+    .logo{
+        font-size:32px;
+    }
+
+    .topBar{
+        height:62px;
+    }
+
+    .score{
+        font-size:22px;
+    }
+
+    .scoreboard{
+        width:145px;
+        font-size:11px;
+        top:70px;
+        right:7px;
+        opacity:.9;
+    }
+
+    .field{
+        width:105vw;
+        height:75vw;
+    }
+
+    .pitch{
+        height:300px;
+        width:82px;
+    }
+
+    .batter{
+        font-size:35px;
+    }
+
+    .bowler{
+        font-size:32px;
+    }
+
+    .control{
+        min-width:60px;
+        padding:12px 5px;
+        font-size:11px;
+    }
+
+    .commentary{
+        top:30%;
+        font-size:12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= HOME ================= -->
+
+<section id="home" class="screen active">
+
+    <div class="homeBox">
+
+        <div class="logo">🏏 Cricket Arena</div>
+
+        <div class="subtitle">
+            Real-time multiplayer cricket
+        </div>
+
+        <input
+            id="playerName"
+            class="input"
+            placeholder="Enter your player name"
+            maxlength="18"
+        >
+
+        <button class="mainBtn" onclick="createRoom()">
+            🏟️ CREATE MATCH
+        </button>
+
+        <input
+            id="joinCode"
+            class="input"
+            placeholder="Enter room code"
+            maxlength="6"
+            style="text-transform:uppercase"
+        >
+
+        <button class="secondaryBtn" onclick="joinRoom()">
+            🌐 JOIN MATCH
+        </button>
+
+        <div class="smallInfo">
+            Demo mode • Python WebSocket multiplayer ready
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= LOBBY ================= -->
+
+<section id="lobby" class="screen">
+
+    <div class="lobbyBox">
+
+        <h2>🏏 Match Lobby</h2>
+
+        <p style="color:#8fa5b9;margin-top:5px">
+            Share this room code with your opponent
+        </p>
+
+        <div id="roomCode" class="roomCode">
+            ABC123
+        </div>
+
+        <div class="players">
+
+            <div class="playerCard">
+
+                <div class="avatar">🏏</div>
+
+                <strong id="playerOne">
+                    Player 1
+                </strong>
+
+                <div class="ready">
+                    ● READY
+                </div>
+
+            </div>
+
+            <div class="playerCard">
+
+                <div class="avatar">🧑‍🤝‍🧑</div>
+
+                <strong id="playerTwo">
+                    Waiting...
+                </strong>
+
+                <div
+                    id="opponentStatus"
+                    style="color:#889daf;font-size:13px"
+                >
+                    Waiting for player
+                </div>
+
+            </div>
+
+        </div>
+
+        <button
+            class="mainBtn"
+            onclick="startMatch()"
+        >
+            ▶ START MATCH
+        </button>
+
+        <button
+            class="secondaryBtn"
+            onclick="showScreen('home')"
+        >
+            ← Back
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- ================= GAME ================= -->
+
+<section id="game" class="screen">
+
+    <div class="topBar">
+
+        <div>
+            <div class="teamName">
+                🏴 England XI
+            </div>
+
+            <div class="overInfo" id="battingStatus">
+                Batting
+            </div>
+        </div>
+
+        <div style="text-align:center">
+
+            <div class="score" id="score">
+                0/0
+            </div>
+
+            <div
+                class="overInfo"
+                id="overs"
+            >
+                0.0 / 2 overs
+            </div>
+
+        </div>
+
+        <div style="text-align:right">
+
+            <div class="teamName">
+                🇮🇳 India XI
+            </div>
+
+            <div
+                class="overInfo"
+                id="target"
+            >
+                Target: -
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div id="stadium">
+
+        <div class="stands"></div>
+
+        <div class="lights">
+            💡 💡 💡 💡
+        </div>
+
+        <div class="field">
+
+            <div class="pitch">
+
+                <div class="crease top"></div>
+                <div class="crease bottom"></div>
+
+                <div
+                    class="ball"
+                    id="ball"
+                ></div>
+
+                <div
+                    class="bat"
+                    id="bat"
+                ></div>
+
+                <div class="batter">
+                    🧑🏽
+                </div>
+
+                <div class="bowler">
+                    🧑🏾
+                </div>
+
+            </div>
+
+            <div class="fielder f1">🧑</div>
+            <div class="fielder f2">🧑</div>
+            <div class="fielder f3">🧑</div>
+            <div class="fielder f4">🧑</div>
+            <div class="fielder f5">🧑</div>
+            <div class="fielder f6">🧑</div>
+
+        </div>
+
+
+        <div
+            class="commentary"
+            id="commentary"
+        >
+            Welcome to Cricket Arena!
+        </div>
+
+
+        <div class="scoreboard">
+
+            <h3>LIVE SCORE</h3>
+
+            <div class="stat">
+                <span>Runs</span>
+                <b id="runsStat">0</b>
+            </div>
+
+            <div class="stat">
+                <span>Wickets</span>
+                <b id="wicketStat">0</b>
+            </div>
+
+            <div class="stat">
+                <span>Overs</span>
+                <b id="overStat">0.0</b>
+            </div>
+
+            <div class="stat">
+                <span>Run Rate</span>
+                <b id="rrStat">0.00</b>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- BATTING CONTROLS -->
+
+    <div
+        class="controls"
+        id="battingControls"
+    >
+
+        <div class="controlRow">
+
+            <button
+                class="control shot"
+                onclick="playShot('DEFENCE')"
+            >
+                🛡️ Defence
+            </button>
+
+            <button
+                class="control shot"
+                onclick="playShot('DRIVE')"
+            >
+                🏏 Drive
+            </button>
+
+            <button
+                class="control shot"
+                onclick="playShot('CUT')"
+            >
+                ↗ Cut
+            </button>
+
+            <button
+                class="control shot"
+                onclick="playShot('PULL')"
+            >
+                ↙ Pull
+            </button>
+
+            <button
+                class="control shot"
+                onclick="playShot('LOFT')"
+            >
+                🚀 Loft
+            </button>
+
+        </div>
+
+        <div
+            class="controlRow"
+            style="margin-top:7px"
+        >
+
+            <button
+                class="control run"
+                onclick="runBetweenWickets(1)"
+            >
+                RUN 1
+            </button>
+
+            <button
+                class="control run"
+                onclick="runBetweenWickets(2)"
+            >
+                RUN 2
+            </button>
+
+            <button
+                class="control run"
+                onclick="runBetweenWickets(3)"
+            >
+                RUN 3
+            </button>
+
+            <button
+                class="control run"
+                onclick="runBetweenWickets(4)"
+            >
+                FOUR
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- BOWLING CONTROLS -->
+
+    <div
+        class="controls"
+        id="bowlingControls"
+    >
+
+        <div class="controlRow">
+
+            <button
+                class="control bowl"
+                onclick="bowl('YORKER')"
+            >
+                🎯 Yorker
+            </button>
+
+            <button
+                class="control bowl"
+                onclick="bowl('GOOD')"
+            >
+                🟣 Good
+            </button>
+
+            <button
+                class="control bowl"
+                onclick="bowl('SHORT')"
+            >
+                🔵 Short
+            </button>
+
+            <button
+                class="control bowl"
+                onclick="bowl('BOUNCER')"
+            >
+                🔥 Bouncer
+            </button>
+
+            <button
+                class="control bowl"
+                onclick="bowl('SPIN')"
+            >
+                🌀 Spin
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= RESULT ================= -->
+
+<section id="result" class="screen">
+
+    <div class="resultBox">
+
+        <div class="trophy">
+            🏆
+        </div>
+
+        <div class="resultTitle">
+            MATCH COMPLETE
+        </div>
+
+        <div
+            id="resultText"
+            class="resultScore"
+        >
+            England XI win!
+        </div>
+
+        <button
+            class="mainBtn"
+            onclick="location.reload()"
+        >
+            🔄 PLAY AGAIN
+        </button>
+
+    </div>
+
+</section>
+
+
+<script>
+
+/* ==========================================
+   GAME STATE
+========================================== */
+
+const game = {
+
+    playerName: "Player",
+
+    opponent: "Opponent",
+
+    room: "",
+
+    runs: 0,
+
+    wickets: 0,
+
+    balls: 0,
+
+    maxOvers: 2,
+
+    target: null,
+
+    innings: 1,
+
+    batting: true,
+
+    currentBall: false,
+
+    matchStarted: false
+
+};
+
+
+/* ==========================================
+   SCREEN MANAGEMENT
+========================================== */
+
+function showScreen(id){
+
+    document
+        .querySelectorAll(".screen")
+        .forEach(s => s.classList.remove("active"));
+
+    document
+        .getElementById(id)
+        .classList.add("active");
+}
+
+
+/* ==========================================
+   ROOM SYSTEM
+========================================== */
+
+function randomRoom(){
+
+    const chars =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+    let code = "";
+
+    for(let i=0;i<6;i++){
+
+        code += chars[
+            Math.floor(
+                Math.random()*chars.length
+            )
+        ];
+
+    }
+
+    return code;
+
+}
+
+
+function createRoom(){
+
+    const name =
+        document
+        .getElementById("playerName")
+        .value
+        .trim();
+
+    game.playerName =
+        name || "Player 1";
+
+    game.room = randomRoom();
+
+    document
+        .getElementById("roomCode")
+        .textContent =
+        game.room;
+
+    document
+        .getElementById("playerOne")
+        .textContent =
+        game.playerName;
+
+    showScreen("lobby");
+
+}
+
+
+function joinRoom(){
+
+    const name =
+        document
+        .getElementById("playerName")
+        .value
+        .trim();
+
+    const code =
+        document
+        .getElementById("joinCode")
+        .value
+        .trim()
+        .toUpperCase();
+
+    game.playerName =
+        name || "Player 2";
+
+    game.room =
+        code || randomRoom();
+
+    document
+        .getElementById("roomCode")
+        .textContent =
+        game.room;
+
+    document
+        .getElementById("playerOne")
+        .textContent =
+        "Opponent";
+
+    document
+        .getElementById("playerTwo")
+        .textContent =
+        game.playerName;
+
+    document
+        .getElementById("opponentStatus")
+        .textContent =
+        "● CONNECTED";
+
+    showScreen("lobby");
+
+}
+
+
+/* ==========================================
+   START MATCH
+========================================== */
+
+function startMatch(){
+
+    game.runs = 0;
+    game.wickets = 0;
+    game.balls = 0;
+    game.innings = 1;
+    game.batting = true;
+    game.matchStarted = true;
+
+    updateScore();
+
+    showScreen("game");
+
+    document
+        .getElementById("battingControls")
+        .style.display = "block";
+
+    document
+        .getElementById("bowlingControls")
+        .style.display = "none";
+
+    commentary(
+        "Match started! First ball coming..."
+    );
+
+}
+
+
+/* ==========================================
+   SCORE
+========================================== */
+
+function updateScore(){
+
+    document
+        .getElementById("score")
+        .textContent =
+        `${game.runs}/${game.wickets}`;
+
+    const overs =
+        Math.floor(game.balls/6) +
+        "." +
+        (game.balls%6);
+
+    document
+        .getElementById("overs")
+        .textContent =
+        `${overs} / ${game.maxOvers} overs`;
+
+    document
+        .getElementById("runsStat")
+        .textContent =
+        game.runs;
+
+    document
+        .getElementById("wicketStat")
+        .textContent =
+        game.wickets;
+
+    document
+        .getElementById("overStat")
+        .textContent =
+        overs;
+
+    const rr =
+        game.balls === 0
+        ? 0
+        : game.runs /
+          (game.balls/6);
+
+    document
+        .getElementById("rrStat")
+        .textContent =
+        rr.toFixed(2);
+
+}
+
+
+/* ==========================================
+   COMMENTARY
+========================================== */
+
+function commentary(text){
+
+    document
+        .getElementById("commentary")
+        .textContent =
+        text;
+
+}
+
+
+/* ==========================================
+   BAT SHOT
+========================================== */
+
+function playShot(type){
+
+    if(!game.matchStarted) return;
+
+    if(game.currentBall){
+
+        commentary(
+            "Wait for the ball!"
+        );
+
+        return;
+
+    }
+
+    game.currentBall = true;
+
+    const ball =
+        document.getElementById("ball");
+
+    const bat =
+        document.getElementById("bat");
+
+    ball.classList.remove("fly");
+
+    void ball.offsetWidth;
+
+    ball.classList.add("fly");
+
+    setTimeout(()=>{
+
+        bat.classList.add("swing");
+
+        setTimeout(()=>{
+
+            bat.classList.remove("swing");
+
+        },250);
+
+        resolveShot(type);
+
+    },500);
+
+}
+
+
+/* ==========================================
+   SHOT RESULT
+========================================== */
+
+function resolveShot(type){
+
+    const roll =
+        Math.random();
+
+    let result = 0;
+
+    if(type === "DEFENCE"){
+
+        if(roll < .70){
+
+            result = 0;
+
+            commentary(
+                "Solid defence! Dot ball."
+            );
+
+        }else if(roll < .92){
+
+            result = 1;
+
+            commentary(
+                "Good defence. They steal a single!"
+            );
+
+        }else{
+
+            wicket(
+                "Bowled through the defence!"
+            );
+
+            return;
+
+        }
+
+    }
+
+    else if(type === "DRIVE"){
+
+        if(roll < .12){
+
+            wicket(
+                "Straight to the fielder!"
+            );
+
+            return;
+
+        }
+
+        if(roll < .38) result = 1;
+        else if(roll < .58) result = 2;
+        else if(roll < .84) result = 4;
+        else result = 6;
+
+        commentary(
+            result === 6
+            ? "💥 MASSIVE SIX!"
+            : result === 4
+            ? "🏏 Beautiful FOUR!"
+            : `${result} run${result>1?"s":""}!`
+        );
+
+    }
+
+    else if(type === "CUT"){
+
+        if(roll < .10){
+
+            wicket(
+                "Edge! Caught behind!"
+            );
+
+            return;
+
+        }
+
+        if(roll < .45) result = 1;
+        else if(roll < .70) result = 2;
+        else result = 4;
+
+        commentary(
+            result === 4
+            ? "Beautiful cut shot for FOUR!"
+            : `${result} run${result>1?"s":""}.`
+        );
+
+    }
+
+    else if(type === "PULL"){
+
+        if(roll < .13){
+
+            wicket(
+                "Top edge! Caught!"
+            );
+
+            return;
+
+        }
+
+        if(roll < .38) result = 1;
+        else if(roll < .58) result = 2;
+        else if(roll < .80) result = 4;
+        else result = 6;
+
+        commentary(
+            result === 6
+            ? "🚀 Pulled into the stands for SIX!"
+            : result === 4
+            ? "Powerful pull for FOUR!"
+            : `${result} runs.`
+        );
+
+    }
+
+    else if(type === "LOFT"){
+
+        if(roll < .22){
+
+            wicket(
+                "High in the air... CAUGHT!"
+            );
+
+            return;
+
+        }
+
+        if(roll < .45) result = 2;
+        else if(roll < .72) result = 4;
+        else result = 6;
+
+        commentary(
+            result === 6
+            ? "🚀 OUT OF THE STADIUM! SIX!"
+            : result === 4
+            ? "Lofted over the boundary for FOUR!"
+            : "Excellent running!"
+        );
+
+    }
+
+    game.runs += result;
+
+    game.balls++;
+
+    finishBall();
+
+}
+
+
+/* ==========================================
+   RUN BUTTON
+========================================== */
+
+function runBetweenWickets(runs){
+
+    if(!game.currentBall){
+
+        commentary(
+            "Hit the ball first!"
+        );
+
+        return;
+
+    }
+
+    if(runs === 4){
+
+        game.runs += 4;
+
+        commentary(
+            "🏏 FOUR! Boundary!"
+        );
+
+    }else{
+
+        game.runs += runs;
+
+        commentary(
+            `${runs} run${runs>1?"s":""} completed!`
+        );
+
+    }
+
+    game.balls++;
+
+    finishBall();
+
+}
+
+
+/* ==========================================
+   WICKET
+========================================== */
+
+function wicket(reason){
+
+    game.wickets++;
+
+    game.balls++;
+
+    commentary(
+        "❌ WICKET! " + reason
+    );
+
+    finishBall();
+
+}
+
+
+/* ==========================================
+   BALL FINISH
+========================================== */
+
+function finishBall(){
+
+    game.currentBall = false;
+
+    const ball =
+        document.getElementById("ball");
+
+    ball.classList.remove("fly");
+
+    updateScore();
+
+    setTimeout(()=>{
+
+        if(
+            game.wickets >= 3 ||
+            game.balls >= game.maxOvers*6
+        ){
+
+            endMatch();
+
+        }
+
+    },800);
+
+}
+
+
+/* ==========================================
+   BOWLING
+========================================== */
+
+function bowl(type){
+
+    if(game.batting){
+
+        commentary(
+            "You are batting in this demo."
+        );
+
+        return;
+
+    }
+
+    commentary(
+        `${type} delivered!`
+    );
+
+}
+
+
+/* ==========================================
+   END MATCH
+========================================== */
+
+function endMatch(){
+
+    game.matchStarted = false;
+
+    const result =
+        document.getElementById("resultText");
+
+    result.textContent =
+        `🏆 ${game.playerName} scored ${game.runs}/${game.wickets}`;
+
+    showScreen("result");
+
+}
+
+
+/* ==========================================
+   KEYBOARD CONTROLS
+========================================== */
+
+document.addEventListener(
+    "keydown",
+    function(e){
+
+        if(
+            !document
+            .getElementById("game")
+            .classList.contains("active")
+        ) return;
+
+        switch(e.key.toLowerCase()){
+
+            case "a":
+                playShot("CUT");
+                break;
+
+            case "d":
+                playShot("DRIVE");
+                break;
+
+            case "w":
+                playShot("LOFT");
+                break;
+
+            case "s":
+                playShot("PULL");
+                break;
+
+            case " ":
+                playShot("DEFENCE");
+                break;
+
+            case "1":
+                runBetweenWickets(1);
+                break;
+
+            case "2":
+                runBetweenWickets(2);
+                break;
+
+            case "3":
+                runBetweenWickets(3);
+                break;
+
+            case "4":
+                runBetweenWickets(4);
+                break;
+
+        }
+
+    }
+);
+
+
+/* ==========================================
+   MOBILE SWIPE SHOTS
+========================================== */
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+document
+.getElementById("stadium")
+.addEventListener(
+    "touchstart",
+    function(e){
+
+        const t = e.touches[0];
+
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+
+    },
+    {passive:true}
+);
+
+document
+.getElementById("stadium")
+.addEventListener(
+    "touchend",
+    function(e){
+
+        const t = e.changedTouches[0];
+
+        const dx =
+            t.clientX - touchStartX;
+
+        const dy =
+            t.clientY - touchStartY;
+
+        if(
+            Math.abs(dx) < 30 &&
+            Math.abs(dy) < 30
+        ){
+
+            playShot("DRIVE");
+
+            return;
+
+        }
+
+        if(Math.abs(dx) > Math.abs(dy)){
+
+            if(dx > 0){
+
+                playShot("CUT");
+
+            }else{
+
+                playShot("PULL");
+
+            }
+
+        }else{
+
+            if(dy < 0){
+
+                playShot("LOFT");
+
+            }else{
+
+                playShot("DEFENCE");
+
+            }
+
+        }
+
+    },
+    {passive:true}
+);
+
+
+/* ==========================================
+   DEMO OPPONENT
+========================================== */
+
+setInterval(()=>{
+
+    if(
+        game.matchStarted &&
+        !game.currentBall
+    ){
+
+        // Demo opponent connection simulation.
+        document
+        .getElementById("target")
+        .textContent =
+        "ONLINE";
+
+    }
+
+},2000);
+
+
+/* ==========================================
+   INITIAL STATE
+========================================== */
+
+updateScore();
+
+</script>
+
+</body>
+</html>
