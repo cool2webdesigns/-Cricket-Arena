@@ -1,0 +1,9 @@
+Browser Player 1
+       ↕
+ WebSocket
+       ↕
+Python FastAPI Server
+       ↕
+ WebSocket
+       ↕
+Browser Player 2
