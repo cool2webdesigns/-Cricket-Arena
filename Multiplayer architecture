@@ -1,0 +1,19 @@
+Player 1
+   │
+   │ WebSocket
+   ▼
+┌──────────────────────┐
+│   Python Game Server  │
+│       FastAPI         │
+│                      │
+│  Match State          │
+│  Ball Physics         │
+│  Score                │
+│  Wickets              │
+│  Overs                │
+│  Turn Management      │
+└──────────┬───────────┘
+           │
+           │ WebSocket
+           ▼
+       Player 2
